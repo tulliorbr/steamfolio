@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎮 Steamfolio
+# Steamfolio
 
 **Meu portfólio inspirado no meu perfil da Steam, só que responsivo para celular.**
 
