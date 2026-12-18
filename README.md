@@ -21,14 +21,18 @@ A Steam não tem um perfil responsivo. Aqui, o layout se adapta ao desktop, ao t
 
 ## 🧩 Seções
 
-| Na Steam                 | No Steamfolio                                    |
-| ------------------------ | ------------------------------------------------ |
-| Cabeçalho do perfil      | Foto, nome, localização, resumo, nível e links   |
-| Vitrine de artes         | **Projetos em destaque**                         |
-| Vitrine de itens         | **Inventário de tecnologias**                    |
-| Atividade recente        | **Experiência profissional** e conquistas        |
-| Status, contadores, grupos | Disponibilidade, números, formação e jogos     |
-| Comentários              | Link para comentar no meu perfil da Steam        |
+| Na Steam                   | No Steamfolio                                        |
+| -------------------------- | ---------------------------------------------------- |
+| Cabeçalho do perfil        | Foto, moldura, nível, resumo, contato e currículo    |
+| Caixa de informações       | **Sobre mim**                                        |
+| Vitrine de artes           | **Projetos em destaque**                             |
+| Inventário                 | **Tecnologias**, com abas por categoria              |
+| Atividade recente          | **Experiência profissional**                         |
+| Insígnias                  | **Certificações**                                    |
+| Grupos e amigos            | Formação e o Froid 🐶                                |
+| Comentários                | Link para comentar no meu perfil da Steam            |
+
+Os dados vêm do meu portfólio principal, [tulliorauber.com](https://tulliorauber.com). A foto, a moldura e o fundo animado são os do meu [perfil da Steam](https://steamcommunity.com/id/raubercs/).
 
 ## 📱 Responsividade
 
@@ -49,12 +53,13 @@ pnpm generate    # gera o site estático em .output/public
 
 ## ✏️ Editando o conteúdo
 
-Todo o conteúdo fica em [`data/profile.ts`](data/profile.ts): perfil, links, projetos, tecnologias, experiência, contadores, grupos e jogos. Não é preciso mexer nos componentes para atualizar o portfólio.
+Todo o conteúdo fica em [`data/profile.ts`](data/profile.ts): perfil, links, projetos, tecnologias, experiência, certificações, formação e jogos. O tempo de experiência é calculado automaticamente. Não é preciso mexer nos componentes para atualizar o portfólio.
 
 ## 📁 Estrutura
 
 ```
-├── assets/           # foto de perfil e CSS global
+├── assets/           # avatar da Steam e CSS global
+├── public/           # imagens dos projetos
 ├── components/       # ProfileHeader, ProfileSidebar, ShowcaseBox
 ├── data/profile.ts   # todo o conteúdo do portfólio
 ├── layouts/          # fundo animado e container

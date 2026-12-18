@@ -9,7 +9,13 @@
 
 <script setup lang="ts">
 const props = defineProps<{ title: string }>()
-const id = `showcase-${props.title.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')}`
+const slug = props.title
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '')
+const id = `showcase-${slug}`
 </script>
 
 <style scoped>

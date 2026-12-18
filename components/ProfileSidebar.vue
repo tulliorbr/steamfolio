@@ -12,21 +12,33 @@
       </li>
     </ul>
 
-    <section v-if="groups.length" class="block">
-      <h2 class="block__title">Grupos <span>{{ groups.length }}</span></h2>
+    <section class="block">
+      <h2 class="block__title">Formação <span>{{ education.length }}</span></h2>
       <ul class="list">
-        <li v-for="group in groups" :key="group.name" class="list__item">
-          <img v-if="group.icon" :src="group.icon" width="32" height="32" alt="" />
-          <span v-else class="list__placeholder" aria-hidden="true">{{ group.name[0] }}</span>
+        <li v-for="item in education" :key="item.name" class="list__item">
+          <span class="list__placeholder" aria-hidden="true">{{ item.name[0] }}</span>
           <div>
-            <div class="list__name">{{ group.name }}</div>
-            <div class="list__detail">{{ group.detail }}</div>
+            <div class="list__name">{{ item.name }}</div>
+            <div class="list__detail">{{ item.detail }}</div>
           </div>
         </li>
       </ul>
     </section>
 
-    <section v-if="games.length" class="block">
+    <section class="block">
+      <h2 class="block__title">Amigos <span>{{ friends.length }}</span></h2>
+      <ul class="list">
+        <li v-for="friend in friends" :key="friend.name" class="list__item friend">
+          <img :src="asset(friend.photo)" width="40" height="40" alt="" loading="lazy" />
+          <div>
+            <div class="list__name">{{ friend.name }}</div>
+            <div class="list__detail friend__status">{{ friend.detail }}</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="block">
       <h2 class="block__title">Fora do expediente</h2>
       <ul class="list">
         <li v-for="game in games" :key="game.name">
@@ -44,7 +56,9 @@
 </template>
 
 <script setup lang="ts">
-import { games, groups, profile, stats } from '~/data/profile'
+import { education, friends, games, profile, stats } from '~/data/profile'
+
+const asset = useAsset()
 </script>
 
 <style scoped>
@@ -142,6 +156,18 @@ import { games, groups, profile, stats } from '~/data/profile'
   height: 32px;
   background: rgba(103, 193, 245, 0.2);
   color: var(--link);
+}
+
+.friend img {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border: 2px solid var(--online);
+}
+
+.friend__status {
+  color: var(--online);
 }
 
 .list__name {

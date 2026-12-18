@@ -2,7 +2,10 @@
   <header class="header">
     <div class="avatar">
       <img class="avatar__photo" :src="avatar" width="166" height="166" alt="Foto de Tullio Rauber" />
-      <img class="avatar__frame" :src="profile.avatarFrame" width="204" height="204" alt="" aria-hidden="true" />
+      <picture class="avatar__frame" aria-hidden="true">
+        <source media="(prefers-reduced-motion: reduce)" :srcset="profile.avatarFrame.still" />
+        <img :src="profile.avatarFrame.animated" width="204" height="204" alt="" />
+      </picture>
     </div>
 
     <div class="identity">
@@ -35,6 +38,9 @@
 
       <div class="actions">
         <a v-if="profile.email" class="btn btn--primary" :href="`mailto:${profile.email}`">Contratar</a>
+        <a v-if="profile.resumeUrl" class="btn btn--primary" :href="profile.resumeUrl" target="_blank" rel="noopener">
+          Currículo
+        </a>
         <a
           v-for="link in profile.links"
           :key="link.label"
@@ -51,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import avatar from '~/assets/eu.jpg'
+import avatar from '~/assets/avatar.jpg'
 import { profile } from '~/data/profile'
 
 // A Steam muda a cor do círculo de nível a cada dezena
@@ -65,9 +71,9 @@ const levelClass = `lvl-${Math.min(Math.floor(profile.level / 10) * 10, 90)}`
   gap: 24px 32px;
   padding: 32px 24px 24px 40px;
   background:
-    radial-gradient(farthest-side at bottom right, rgba(252, 197, 16, 0.3), transparent 800px),
-    radial-gradient(farthest-corner at bottom left, rgba(9, 243, 153, 0.25), transparent 800px),
-    rgba(0, 0, 0, 0.55);
+    radial-gradient(farthest-side at bottom right, rgba(0, 240, 255, 0.18), transparent 800px),
+    radial-gradient(farthest-corner at bottom left, rgba(255, 0, 140, 0.18), transparent 800px),
+    rgba(10, 10, 14, 0.8);
   border-radius: var(--radius) var(--radius) 0 0;
 }
 
@@ -92,6 +98,12 @@ const levelClass = `lvl-${Math.min(Math.floor(profile.level / 10) * 10, 90)}`
   height: 124.1%;
   max-width: none;
   pointer-events: none;
+}
+
+.avatar__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .identity {
@@ -262,11 +274,12 @@ const levelClass = `lvl-${Math.min(Math.floor(profile.level / 10) * 10, 90)}`
   }
 
   .actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     margin-left: 0;
   }
 
   .actions .btn {
-    flex: 1 1 0;
     min-height: 44px;
   }
 }

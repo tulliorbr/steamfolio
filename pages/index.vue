@@ -4,35 +4,75 @@
 
     <div class="body">
       <div class="main">
+        <ShowcaseBox title="Sobre mim">
+          <div class="about">
+            <p class="about__phrase">{{ about.phrase }}</p>
+            <p v-for="paragraph in about.text" :key="paragraph">{{ paragraph }}</p>
+            <a :href="profile.portfolioUrl" target="_blank" rel="noopener">Ver portfólio completo em tulliorauber.com</a>
+          </div>
+        </ShowcaseBox>
+
         <ShowcaseBox title="Projetos em destaque">
           <div class="projects">
-            <component
-              :is="project.url ? 'a' : 'article'"
+            <a
               v-for="(project, index) in projects"
               :key="project.title"
               class="project"
               :class="{ 'project--featured': index === 0 }"
-              v-bind="project.url ? { href: project.url, target: '_blank', rel: 'noopener' } : {}"
+              :href="project.url"
+              target="_blank"
+              rel="noopener"
             >
               <div class="project__image">
-                <img v-if="project.image" :src="project.image" :alt="project.title" loading="lazy" />
-                <span v-else aria-hidden="true">{{ project.title[0] }}</span>
+                <img :src="asset(project.image)" :alt="project.alt" loading="lazy" />
               </div>
               <div class="project__info">
                 <h3 class="project__title">{{ project.title }}</h3>
+                <span class="project__meta">{{ project.year }} · {{ hostname(project.url) }}</span>
                 <p class="project__description">{{ project.description }}</p>
                 <ul class="tags">
                   <li v-for="tag in project.tags" :key="tag">{{ tag }}</li>
                 </ul>
               </div>
-            </component>
+            </a>
           </div>
         </ShowcaseBox>
 
-        <ShowcaseBox title="Inventário de tecnologias">
-          <ul class="skills">
-            <li v-for="skill in skills" :key="skill.name" class="skill" :title="skill.name">
-              <img :src="skill.icon" width="48" height="48" alt="" loading="lazy" />
+        <ShowcaseBox :title="`Inventário de tecnologias (${techCount})`">
+          <div class="tabs" role="tablist" aria-label="Categorias de tecnologias">
+            <button
+              v-for="tab in tabs"
+              :key="tab.name"
+              type="button"
+              role="tab"
+              class="tab"
+              :class="{ 'tab--active': tab.name === activeTab }"
+              :aria-selected="tab.name === activeTab"
+              @click="activeTab = tab.name"
+            >
+              {{ tab.name }} <span class="tab__count">({{ tab.items.length }})</span>
+            </button>
+          </div>
+          <label class="tab-select">
+            <span class="visually-hidden">Categoria de tecnologias</span>
+            <select v-model="activeTab">
+              <option v-for="tab in tabs" :key="tab.name" :value="tab.name">
+                {{ tab.name }} ({{ tab.items.length }})
+              </option>
+            </select>
+          </label>
+          <ul class="skills" role="tabpanel" :aria-label="activeTab">
+            <li v-for="skill in activeItems" :key="skill.name" class="skill" :title="skill.name">
+              <img
+                v-if="skill.icon"
+                :src="skill.icon"
+                :class="{ 'skill__icon--invert': skill.invert }"
+                width="48"
+                height="48"
+                alt=""
+                loading="lazy"
+              />
+              <span v-else class="skill__initials" aria-hidden="true">{{ initials(skill.name) }}</span>
               <span>{{ skill.name }}</span>
             </li>
           </ul>
@@ -40,24 +80,42 @@
 
         <ShowcaseBox title="Atividade recente">
           <ul class="activity">
-            <li v-for="job in experience" :key="job.role + job.company" class="job">
+            <li v-for="job in experience" :key="job.company + job.start.year + job.start.month" class="job">
               <div class="job__head">
-                <img :src="job.icon" width="64" height="64" alt="" loading="lazy" />
+                <span class="job__logo" aria-hidden="true">{{ job.company[0] }}</span>
                 <div class="job__name">
                   <h3>{{ job.role }}</h3>
-                  <span>{{ job.company }}</span>
+                  <span>{{ job.company }} · {{ job.type }}</span>
                 </div>
                 <div class="job__time">
-                  <div>{{ job.period }}</div>
-                  <div>{{ job.lastActivity }}</div>
+                  <div>{{ formatDuration(job.start, job.end) }} registrados</div>
+                  <div>{{ formatMonth(job.start) }} – {{ formatMonth(job.end) }}</div>
                 </div>
               </div>
-              <div v-if="job.achievements.length" class="job__achievements">
-                <span class="job__label">Conquistas</span>
-                <ul>
-                  <li v-for="item in job.achievements" :key="item">{{ item }}</li>
+              <div class="job__body">
+                <p>{{ job.summary }}</p>
+                <ul class="tags">
+                  <li v-for="tag in job.tags" :key="tag">{{ tag }}</li>
                 </ul>
               </div>
+            </li>
+          </ul>
+        </ShowcaseBox>
+
+        <ShowcaseBox :title="`Insígnias: certificações (${certifications.length})`">
+          <ul class="badges">
+            <li v-for="cert in certifications" :key="cert.name">
+              <component
+                :is="cert.url ? 'a' : 'div'"
+                class="cert"
+                v-bind="cert.url ? { href: cert.url, target: '_blank', rel: 'noopener' } : {}"
+              >
+                <span class="cert__icon" aria-hidden="true">{{ cert.issuer[0] }}</span>
+                <div>
+                  <div class="cert__name">{{ cert.name }}</div>
+                  <div class="cert__detail">{{ cert.issuer }} · {{ cert.issued }}</div>
+                </div>
+              </component>
             </li>
           </ul>
         </ShowcaseBox>
@@ -78,16 +136,52 @@
 </template>
 
 <script setup lang="ts">
-import { experience, profile, projects, skills } from '~/data/profile'
+import {
+  about,
+  certifications,
+  experience,
+  formatDuration,
+  formatMonth,
+  profile,
+  projects,
+  techCount,
+  techGroups,
+} from '~/data/profile'
+
+const asset = useAsset()
 
 useHead({
-  title: `${profile.realName} | Portfólio`,
+  title: `${profile.realName} | ${profile.role}`,
 })
+
+// Aba "Principais" com a stack do dia a dia; as outras vêm dos grupos
+const MAIN_STACK = ['TypeScript', 'JavaScript', 'React', 'Vue', 'Next.js', 'Nuxt', 'Node.js', 'C#', '.NET', 'Python', 'PHP', 'PostgreSQL', 'Azure', 'Docker']
+const allItems = techGroups.flatMap((group) => group.items)
+const tabs = [
+  { name: 'Principais', items: MAIN_STACK.map((name) => allItems.find((item) => item.name === name)!).filter(Boolean) },
+  ...techGroups,
+]
+
+const activeTab = ref(tabs[0].name)
+const activeItems = computed(() => tabs.find((tab) => tab.name === activeTab.value)?.items ?? [])
+
+const initials = (name: string) =>
+  name
+    .replace(/\(.*\)/, '')
+    .split(/[\s.-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase()
+
+const hostname = (url: string) => new URL(url).hostname
 </script>
 
 <style scoped>
 .profile {
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(10, 10, 14, 0.72);
+  backdrop-filter: blur(2px);
   border-radius: var(--radius);
 }
 
@@ -98,8 +192,8 @@ useHead({
   gap: 16px;
   padding: 16px 24px 24px;
   background:
-    radial-gradient(farthest-corner at top left, rgba(9, 243, 153, 0.12), transparent 600px),
-    radial-gradient(farthest-side at top right, rgba(252, 197, 16, 0.15), transparent 500px);
+    radial-gradient(farthest-corner at top left, rgba(255, 0, 140, 0.1), transparent 600px),
+    radial-gradient(farthest-side at top right, rgba(0, 240, 255, 0.1), transparent 500px);
 }
 
 .main {
@@ -109,10 +203,41 @@ useHead({
   min-width: 0;
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 2px 7px;
+  background: rgba(103, 193, 245, 0.2);
+  border-radius: 2px;
+  color: var(--link);
+  font-size: 11px;
+}
+
+/* Sobre mim */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.about__phrase {
+  color: var(--text-bright);
+  font-size: 18px;
+  font-weight: 300;
+}
+
 /* Projetos: o primeiro ocupa a largura toda, os outros ficam em grade */
 .projects {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 10px;
 }
 
@@ -126,8 +251,9 @@ useHead({
   transition: background 0.15s, transform 0.15s;
 }
 
-a.project:hover {
+.project:hover {
   background: rgba(103, 193, 245, 0.12);
+  color: inherit;
   transform: translateY(-2px);
 }
 
@@ -137,19 +263,17 @@ a.project:hover {
 }
 
 .project__image {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 16 / 9;
-  background: linear-gradient(135deg, rgba(9, 243, 153, 0.2), rgba(252, 197, 16, 0.2));
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 40px;
+  aspect-ratio: 16 / 10;
+  background: rgba(0, 0, 0, 0.4);
+  overflow: hidden;
 }
 
 .project__image img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top;
 }
 
 .project--featured .project__image {
@@ -165,41 +289,128 @@ a.project:hover {
 
 .project__title {
   color: var(--text-bright);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
 }
 
 .project--featured .project__title {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 300;
 }
 
+.project__meta {
+  color: var(--link);
+  font-size: 12px;
+}
+
 .project__description {
+  flex: 1;
   color: var(--text-muted);
   font-size: 13px;
 }
 
-.tags {
+/* Inventário: abas por categoria e grade de itens */
+/* Abas no estilo das abas de jogos do inventário da Steam: quebram linha em vez de rolar */
+.tabs {
   display: flex;
   flex-wrap: wrap;
+  gap: 2px;
+  border-bottom: 2px solid #3a6a8c;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
-  margin: auto 0 0;
-  padding: 4px 0 0;
-  list-style: none;
+  padding: 7px 12px 6px;
+  border: none;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to bottom, rgba(42, 46, 54, 0.9), rgba(28, 31, 37, 0.9));
+  color: #8f98a0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
 }
 
-.tags li {
-  padding: 2px 7px;
-  background: rgba(103, 193, 245, 0.2);
-  border-radius: 2px;
-  color: var(--link);
-  font-size: 11px;
+.tab__count {
+  color: #626a72;
+  font-size: 12px;
 }
 
-/* Tecnologias: grade de "itens do inventário" */
+.tab:hover {
+  background: linear-gradient(to bottom, rgba(61, 68, 80, 0.95), rgba(42, 46, 54, 0.95));
+  color: var(--text-bright);
+}
+
+.tab--active,
+.tab--active:hover {
+  background: linear-gradient(to bottom, #4b7ea3, #3a6a8c);
+  color: var(--text-bright);
+}
+
+.tab--active .tab__count {
+  color: #c6d4df;
+}
+
+/* Painel de itens "encaixado" embaixo das abas */
+.tabs + .tab-select + .skills {
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 0 0 3px 3px;
+}
+
+/* Seletor do celular, como o dropdown de jogos do app da Steam */
+.tab-select {
+  display: none;
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.tab-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--link);
+  border-bottom: 2px solid var(--link);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.tab-select select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 40px 0 12px;
+  border: 1px solid #3a6a8c;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #2a3f5a, #1b2838);
+  color: var(--text-bright);
+  font: inherit;
+  font-size: 15px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.tab-select option {
+  background: #1b2838;
+  color: var(--text);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .skills {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -216,12 +427,29 @@ a.project:hover {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius);
   font-size: 12px;
+  line-height: 1.25;
   text-align: center;
 }
 
-.skill img {
-  width: 48px;
-  height: 48px;
+.skill img,
+.skill__initials {
+  width: 44px;
+  height: 44px;
+}
+
+.skill__icon--invert {
+  filter: invert(1);
+}
+
+.skill__initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(103, 193, 245, 0.5);
+  border-radius: 6px;
+  color: var(--link);
+  font-size: 15px;
+  font-weight: 700;
 }
 
 /* Experiência no formato "jogos recentes" */
@@ -246,10 +474,16 @@ a.project:hover {
   padding: 10px;
 }
 
-.job__head img {
+.job__logo {
+  display: flex;
   flex-shrink: 0;
-  padding: 6px;
-  background: rgba(0, 0, 0, 0.4);
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, rgba(255, 0, 140, 0.35), rgba(0, 240, 255, 0.35));
+  color: var(--text-bright);
+  font-size: 24px;
 }
 
 .job__name {
@@ -269,25 +503,68 @@ a.project:hover {
 }
 
 .job__time {
+  flex-shrink: 0;
   color: var(--text-muted);
   font-size: 12px;
   text-align: right;
 }
 
-.job__achievements {
-  padding: 8px 10px 10px;
+.job__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
   background: rgba(0, 0, 0, 0.2);
   font-size: 13px;
 }
 
-.job__label {
-  color: var(--text-muted);
-  font-size: 12px;
+/* Certificações no formato da lista de insígnias */
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.job__achievements ul {
-  margin: 4px 0 0;
-  padding-left: 18px;
+.cert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: var(--radius);
+  color: inherit;
+}
+
+a.cert:hover {
+  background: rgba(103, 193, 245, 0.12);
+  color: inherit;
+}
+
+.cert__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fecc23, #997c52);
+  color: #2a1f05;
+  font-weight: 700;
+}
+
+.cert__name {
+  color: var(--text-bright);
+  font-size: 13px;
+}
+
+.cert__detail {
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .comment {
@@ -337,11 +614,25 @@ a.project:hover {
     grid-template-columns: 1fr;
   }
 
-  .skills {
-    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  .tabs {
+    display: none;
   }
 
-  .skill img {
+  .tab-select {
+    display: block;
+  }
+
+  .tabs + .tab-select + .skills {
+    padding: 0;
+    background: none;
+  }
+
+  .skills {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+
+  .skill img,
+  .skill__initials {
     width: 36px;
     height: 36px;
   }
@@ -350,16 +641,23 @@ a.project:hover {
     flex-wrap: wrap;
   }
 
-  .job__head img {
-    width: 48px;
-    height: 48px;
+  .job__logo {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
   }
 
   .job__time {
     flex-basis: 100%;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 4px 12px;
     text-align: left;
+  }
+
+  .badges {
+    grid-template-columns: 1fr;
   }
 
   .comment .btn {

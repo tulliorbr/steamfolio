@@ -1,28 +1,20 @@
 <template>
-  <div class="page">
-    <video
-      class="background"
-      playsinline
-      autoplay
-      muted
-      loop
-      aria-hidden="true"
-      poster="https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/1272160/180e4ddb43b4c567670a3186c3c636ef93f6d0b1.JPG"
-    >
-      <source
-        src="https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/1272160/b3a767c82f40ab060368a341f88c9ea35e532277.webm"
-        type="video/webm"
-      />
-      <source
-        src="https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/1272160/1a44c57d0db1f5ce697124473aba9a16ede5846c.mp4"
-        type="video/mp4"
-      />
+  <div class="page" :style="{ '--poster': `url(${background.poster})` }">
+    <video class="background" playsinline autoplay muted loop aria-hidden="true" :poster="background.poster">
+      <source :src="background.webm" type="video/webm" />
+      <source :src="background.mp4" type="video/mp4" />
     </video>
     <main class="content">
       <slot />
     </main>
   </div>
 </template>
+
+<script setup lang="ts">
+import { profile } from '~/data/profile'
+
+const background = profile.background
+</script>
 
 <style scoped>
 .page {
@@ -63,9 +55,7 @@
     display: none;
   }
   .page {
-    background: #000
-      url("https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/1272160/180e4ddb43b4c567670a3186c3c636ef93f6d0b1.JPG")
-      center / cover fixed;
+    background: #000 var(--poster) center / cover fixed;
   }
 }
 </style>
