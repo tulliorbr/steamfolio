@@ -1,10 +1,12 @@
 <template>
-  <div class="container">
+  <div class="page">
     <video
+      class="background"
       playsinline
       autoplay
       muted
       loop
+      aria-hidden="true"
       poster="https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/1272160/180e4ddb43b4c567670a3186c3c636ef93f6d0b1.JPG"
     >
       <source
@@ -16,30 +18,54 @@
         type="video/mp4"
       />
     </video>
-      <slot class="content" />
+    <main class="content">
+      <slot />
+    </main>
   </div>
 </template>
 
-<script lang="ts"></script>
-
 <style scoped>
-video {
-  position: absolute;
-  top: 0;
-  left: 0;
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.background {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
   z-index: -1;
   object-fit: cover;
 }
 
-.container {
-  justify-content: center;
-  display: flex;
+.content {
+  width: 100%;
+  max-width: 976px;
+  margin: 0 auto;
+  padding: 96px 0 48px;
 }
 
-.content {
-  max-width: 800px;
-  height: max-content;
+@media (max-width: 1000px) {
+  .content {
+    padding: 24px 12px 32px;
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 0 0 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .background {
+    display: none;
+  }
+  .page {
+    background: #000
+      url("https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/1272160/180e4ddb43b4c567670a3186c3c636ef93f6d0b1.JPG")
+      center / cover fixed;
+  }
 }
 </style>

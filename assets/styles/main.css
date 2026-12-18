@@ -1,29 +1,103 @@
-* {
-  color: white;
-  font-size: 13px;
+:root {
+  --text: #c6d4df;
+  --text-muted: #8f98a0;
+  --text-bright: #ffffff;
+  --link: #66c0f4;
+  --online: #57cbde;
+  --online-bg: rgba(87, 203, 222, 0.15);
+  --panel: rgba(0, 0, 0, 0.45);
+  --panel-solid: rgba(20, 22, 28, 0.88);
+  --accent: rgb(219, 72, 72);
+  --radius: 3px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background-color: black;
+  background-color: #000;
+  color: var(--text);
   font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--text-bright);
+}
+
+img {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
 body::-webkit-scrollbar {
   width: 6px;
-  /* width of the entire scrollbar */
 }
 
 body::-webkit-scrollbar-track {
   background: black;
-  /* color of the tracking area */
 }
 
 body::-webkit-scrollbar-thumb {
-  background-color: rgb(219, 72, 72);
-  /* color of the scroll thumb */
+  background-color: var(--accent);
   border-radius: 20px;
-  /* roundness of the scroll thumb */
   border: 2px solid black;
-  /* creates padding around scroll thumb */
+}
+
+/* Botão no estilo Steam */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 15px;
+  border-radius: 2px;
+  border: none;
+  background: rgba(103, 193, 245, 0.2);
+  color: var(--link);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn:hover {
+  background: linear-gradient(-60deg, #417a9b 5%, #67c1f5 95%);
+  color: var(--text-bright);
+}
+
+.btn--primary {
+  background: linear-gradient(to right, #75b022 5%, #588a1b 95%);
+  color: #d2efa9;
+}
+
+.btn--primary:hover {
+  background: linear-gradient(to right, #8ed629 5%, #6aa621 95%);
+  color: var(--text-bright);
 }
